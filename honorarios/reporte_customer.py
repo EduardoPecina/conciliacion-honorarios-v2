@@ -9,7 +9,7 @@ from openpyxl.utils import get_column_letter
 BLOQUES = (
     ("305496", (("Resultado", "Status"), ("SAT", "Estado SAT"), ("UUID", "Folio fiscal (UUID)"),
                 ("ArchivoXML", "Archivo XML"))),
-    ("176B72", (("RFCEmisor", "RFC del emisor"), ("NombreEmisor", "Nombre del emisor"),
+    ("176B72", (("IDProveedor", "IDProveedor"), ("RFCEmisor", "RFC del emisor"), ("NombreEmisor", "Nombre del emisor"),
                 ("RegimenEmisor", "Régimen del emisor"), ("RFCReceptor", "RFC del receptor"),
                 ("NombreReceptor", "Nombre del receptor"), ("RegimenReceptor", "Régimen del receptor"),
                 ("CPReceptor", "CP del receptor"))),
@@ -28,7 +28,7 @@ BLOQUES = (
                 ("DifRetencionesDeclarados", "Diferencia de retenciones declaradas"))),
     ("305496", (("Motivos", "Motivos"), ("Observaciones", "Observaciones"))),
 )
-COLORES = {"✓ Apto": "C6EFCE", "Detener": "F8CBAD", "Rechazar": "FFC7CE",
+COLORES = {"Apto (Duplicado)": "C6EFCE", "✓ Apto": "C6EFCE", "Detener": "F8CBAD", "Rechazar": "FFC7CE",
            "Pendiente SAT": "FFEB9C", "Pendiente historial": "FFEB9C",
            "Vigente": "C6EFCE", "Cancelado": "FFC7CE", "No encontrado": "FFEB9C",
            "Sin consulta": "FFEB9C", "Sin respuesta": "FFEB9C"}
