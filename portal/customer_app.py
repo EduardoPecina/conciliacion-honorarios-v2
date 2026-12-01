@@ -12,7 +12,7 @@ from streamlit.components.v1 import html as mostrar_html
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from honorarios import customer, registro_pagos
-from honorarios.resumen_customer import preparar_resumen, identificar
+from honorarios.resumen_customer import preparar_resumen, identificar, revisar_ids_sin_rfc
 from honorarios.reporte_customer import reporte_validacion
 
 
@@ -116,6 +116,10 @@ def validar_xml():
         st.caption("Revisa estos RFC antes de asignar el IDProveedor del pago.")
         st.dataframe([{"RFC del médico": rfc, "Aclaración": aviso}
                       for rfc, aviso in sorted(incidencias.items())], hide_index=True)
+    if catalogo and catalogo.get(""):
+        with st.expander(f"IDProveedor sin RFC en el catálogo ({len(catalogo[''])})"):
+            st.dataframe([{"IDProveedor": proveedor, "Nombre en catálogo": nombre}
+                          for proveedor, nombre in catalogo[""]], hide_index=True)
     reporte = reporte_validacion(filas)
     st.download_button("Descargar resultados en Excel", reporte, f"validacion-{mes}.xlsx")
     st.subheader("Detalle por XML")
@@ -169,6 +173,7 @@ def generar_txt():
     if completo:
         try:
             txt = customer.txt_final(completo.getvalue())
+            revisar_ids_sin_rfc(txt, customer.proveedores(registro_pagos.CATALOGO.read_bytes()))
             historial_pago = registro_pagos.registrados()
             if any(linea.split("\t")[2] in historial_pago for linea in txt.decode("cp1252").splitlines()):
                 raise ValueError("El Excel contiene un UUID que ya fue aprobado o pagado. Revisa el lote.")
