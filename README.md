@@ -6,6 +6,8 @@
 2. Con Python 3 instalado, ejecuta **INSTALAR.bat** con doble clic. Instala las dependencias para tu usuario y crea en el escritorio el acceso directo **Honorarios - Customer Services**.
 3. En adelante, abre el portal desde ese acceso directo. Si mueves la carpeta del programa, vuelve a ejecutar el instalador desde la nueva ubicación. `ABRIR_CUSTOMER_SERVICES.bat` también permite abrir el portal desde la carpeta.
 
+Si Windows restringe la creación automática del acceso directo, el instalador abre el Explorador con `ABRIR_CUSTOMER_SERVICES.bat` seleccionado. Haz clic derecho y elige **Mostrar más opciones → Enviar a → Escritorio (crear acceso directo)**. En Windows 10, **Enviar a** suele aparecer directamente.
+
 Consulta el [changelog](CHANGELOG.md) para ver los cambios de esta edición.
 
 ## Uso del portal
