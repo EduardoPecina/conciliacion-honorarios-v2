@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Identidad visual
+
+- El acceso directo usa un icono de Windows generado a partir del logo de la empresa. Las cuatro páginas comparten el logo en la cabecera, el menú y la pestaña.
+
 ## 2026-12-01 · Carpeta del programa en el escritorio
 
 - El instalador copia el portal y su configuración al escritorio, conserva los datos existentes y apunta el acceso directo a la copia instalada.
