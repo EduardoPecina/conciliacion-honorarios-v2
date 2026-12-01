@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Validador de Honorarios en el escritorio
+
+- El instalador crea automáticamente el acceso directo de Customer Services con la API de Windows, incluso cuando PowerShell opera en modo restringido.
+
 ## 2026-12-01 · Instalación con PowerShell restringido
 
 - Cuando Windows restringe la creación automática del acceso directo, el instalador confirma que las dependencias están instaladas y abre el Explorador para terminar desde el menú contextual.
