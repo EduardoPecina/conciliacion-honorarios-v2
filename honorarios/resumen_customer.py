@@ -1,6 +1,7 @@
 """Resumen fiscal y aclaraciones del catálogo para la revisión."""
 from collections import Counter
 from .customer import APTOS
+from .utilidades import normalizar_nombre, normalizar_id
 
 
 def identificar(catalogo, rfc):
@@ -16,10 +17,21 @@ def identificar(catalogo, rfc):
 def preparar_resumen(filas, catalogo):
     detalle, incidencias = [], {}
     conteo = Counter()
+    sin_rfc_por_nombre = {}
+    for proveedor, nombre in (catalogo or {}).get("", []):
+        clave = normalizar_nombre(nombre)
+        if clave:
+            sin_rfc_por_nombre.setdefault(clave, set()).add(proveedor)
     for original in filas:
         fila = dict(original)
         rfc = fila.get("RFCEmisor")
         identificador, aviso = identificar(catalogo, rfc) if catalogo is not None and rfc else ("", "")
+        if rfc and catalogo is not None and not catalogo.get(rfc):
+            posibles = sin_rfc_por_nombre.get(normalizar_nombre(fila.get("NombreEmisor")), set())
+            if posibles:
+                aviso = ("IDProveedor sin RFC en el catálogo. Coincidencia por nombre con: "
+                         + ", ".join(sorted(posibles))
+                         + ". Confirmar la identidad y completar el RFC antes de procesar el pago.")
         fila["IDProveedor"] = identificador
         if not identificador and fila["Resultado"] in APTOS:
             fila["Resultado"] = "Detener"
@@ -32,3 +44,12 @@ def preparar_resumen(filas, catalogo):
         conteo[fila["Resultado"]] += 1
         detalle.append(fila)
     return detalle, conteo, incidencias
+
+
+def revisar_ids_sin_rfc(txt, catalogo):
+    sin_rfc = {normalizar_id(proveedor) for proveedor, _ in catalogo.get("", [])}
+    for numero, linea in enumerate(txt.decode("cp1252").splitlines(), start=2):
+        proveedor = linea.split("\t")[1]
+        if normalizar_id(proveedor) in sin_rfc:
+            raise ValueError(f"Fila {numero}: el IDProveedor {proveedor} no tiene RFC en el catálogo. "
+                             "Completar el RFC antes de procesar el pago.")
