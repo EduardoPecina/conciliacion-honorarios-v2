@@ -146,6 +146,24 @@ def excel(columnas, filas, titulo):
     return salida.getvalue()
 
 
+def plantilla_txt():
+    from openpyxl.styles import Font, PatternFill
+    libro = Workbook()
+    hoja = libro.active
+    hoja.title = "Generar TXT"
+    hoja.append(COLUMNAS)
+    hoja.freeze_panes = "A2"
+    for celda in hoja[1]:
+        columna = hoja.column_dimensions[celda.column_letter]
+        columna.width = 40 if celda.value == "Folio" else 20
+        columna.number_format = {"Fecha": "yyyy-mm-dd", "Monto": "#,##0.00"}.get(celda.value, "@")
+        celda.font = Font(bold=True, color="FFFFFF")
+        celda.fill = PatternFill("solid", fgColor="305496")
+    salida = BytesIO()
+    libro.save(salida)
+    return salida.getvalue()
+
+
 def avance(filas, catalogo, fecha):
     valores = []
     incluidos = set()
@@ -174,7 +192,8 @@ def txt_final(datos):
         try:
             if not isinstance(fecha, date):
                 fecha = date.fromisoformat(str(fecha))
-            proveedor, centro, cuenta = map(normalizar_id, (proveedor, centro, cuenta))
+            proveedor, centro, cuenta = (v.strip() if isinstance(v, str) else normalizar_id(v)
+                                        for v in (proveedor, centro, cuenta))
             tax, folio = str(tax or "").strip(), str(folio or "").strip().upper()
             if str(UUID(folio)).upper() != folio or folio in vistos:
                 raise ValueError("folio fiscal inválido o repetido")
