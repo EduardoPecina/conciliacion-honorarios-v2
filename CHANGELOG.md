@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Historial de pagos en el menú lateral
+
+- El registro de pagos tiene una pantalla propia con tres pasos para cargar el ZIP, elegir el mes y confirmar. La pantalla muestra cuántas facturas se agregaron y cuántas estaban repetidas.
+
 ## 2026-12-01 · Catálogo e historial local
 
 - El generador lee el catálogo de proveedores de `_Configuracion` para obtener el ID y nombre por RFC del emisor.
