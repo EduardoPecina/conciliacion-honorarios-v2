@@ -1,15 +1,11 @@
-"""Reglas de negocio por factura: CFDI, receptor, pago, códigos SAP y recálculo de impuestos."""
-
-from decimal import Decimal, ROUND_HALF_UP
+"""Reglas fiscales por factura."""
 
 from .config import (
     CP_SOCIEDAD,
     FORMAS_PAGO,
     FORMAS_PAGO_OK,
-    ISR_SAP,
     METODOS_PAGO_OK,
     MSG_FACTURA_CANCELADA,
-    MSG_SAP_SIN_IH,
     MSG_UUID_REPETIDO,
     NOMBRE_SOCIEDAD,
     PATRON_RFC,
@@ -17,17 +13,13 @@ from .config import (
     REGIMENES,
     REGIMEN_RECEPTOR,
     RFC_SOCIEDAD,
-    TASA_ISR_GENERAL,
-    TASA_ISR_RESICO,
-    TASA_IVA,
     TOLERANCIA_IMPUESTOS,
-    UMBRAL_OK,
     USOS_CFDI_OK,
     UUID_REPETIDO_SIEMPRE_DETIENE,
     VERSIONES_CFDI_OK,
 )
 from .estado_sat import EFOS_EN_LISTA, alerta_efos, en_proceso_de_cancelacion
-from .utilidades import a_decimal, normalizar_nombre
+from .utilidades import normalizar_nombre
 
 
 def mes_siguiente(periodo):
@@ -119,7 +111,6 @@ def validar_xml(f, ctx):
     if f["IVA"] > 0 and f["ObjetosImp"] and all(x == "01" for x in f["ObjetosImp"]):
         o.append("Conceptos marcados 01 (no objeto de impuesto) pero la factura trae IVA")
     # Un concepto 02 con solo retención de ISR (honorarios E0, p. ej. médicos) es válido: no se avisa.
-    # Si el TXT dice F2 y falta el IVA lo detiene el recálculo; si SAP tiene IH, la validación SAP.
     if f.get("Conceptos02SinImpuestos"):
         o.append(f"{f['Conceptos02SinImpuestos']} concepto(s) marcados 02 (objeto de impuesto) sin ningún "
                  "impuesto desglosado: XML mal emitido")
@@ -162,67 +153,3 @@ def validar_xml(f, ctx):
     return r, o, d, ok
 
 
-def validar_sap(codigo_txt, regimen_xml, codigos, xml_con_iva):
-    """Compara TXT (E0/F2), IVA y régimen del XML contra los códigos de retención de SAP.
-    Devuelve (régimen según SAP, observaciones, motivos para detener la factura)."""
-    obs, detener = [], []
-    c = set(codigos)
-    if (codigo_txt == "F2" or xml_con_iva) and "IH" not in c:
-        origen = "el TXT dice F2" if codigo_txt == "F2" else "el XML trae IVA"
-        detener.append(f"{MSG_SAP_SIN_IH} (lleva IVA porque {origen}, pero SAP no tiene IH)")
-    if "IP" in c:
-        detener.append("SAP tiene IP (Ret. IVA Pitex 100%): retendría todo el IVA, no corresponde a honorarios")
-    if codigo_txt == "E0" and "IH" in c:
-        obs.append("TXT dice E0 (sin IVA) pero SAP tiene IH (retención de IVA)")
-    isr = c & set(ISR_SAP)
-    if len(isr) != 1:
-        detener.append(f"SAP con indicadores de ISR {sorted(isr) or 'ninguno'}, se esperaba uno: "
-                       "no se sabe cuánto ISR retendrá")
-        return "", obs, detener
-    regimen_sap = ISR_SAP[isr.pop()]
-    if regimen_sap == "Extranjero":
-        detener.append("SAP marca al proveedor como Extranjero (RE) pero factura con CFDI nacional")
-    for reg in [r.strip() for r in regimen_xml.split(",") if r.strip()]:
-        if regimen_sap == "RESICO" and reg != "626":
-            detener.append(f"SAP retendrá ISR RESICO 1.25% (RS) pero el XML trae régimen {reg}: "
-                           "el pago no coincidirá con la factura")
-        elif regimen_sap == "No RESICO" and reg == "626":
-            detener.append("SAP retendrá ISR 10% (RH) pero el XML es RESICO 626: "
-                           "el pago no coincidirá con la factura")
-    return regimen_sap, obs, detener
-
-
-def redondear(valor):
-    """Redondea a 2 decimales igual que ROUND de Excel (0.005 sube)."""
-    return valor.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-
-
-def revisar_impuestos(fila):
-    """Recalcula IVA y retenciones de una línea cruzada (mismas reglas que la hoja Cálculos).
-    Devuelve el motivo para detenerla, o "" si la variación está dentro de la tolerancia."""
-    base = fila["SubTotal"] - fila["Descuento"]
-    con_iva = fila["CodigoImpuesto"] == "F2"
-    regimenes = {r.strip() for r in fila.get("RegimenEmisor", "").split(",") if r.strip()}
-    resico = regimenes == {"626"}
-    iva_calc = redondear(base * TASA_IVA) if con_iva else Decimal("0")
-    isr_calc = redondear(base * (TASA_ISR_RESICO if resico else TASA_ISR_GENERAL))
-    riva_calc = redondear(iva_calc * 2 / 3)
-    conceptos = [
-        ("IVA", fila["IVA"], iva_calc, "16%" if con_iva else "el TXT dice E0: sin IVA"),
-        ("Ret. ISR", fila["RetISR"], isr_calc, "RESICO 1.25%" if resico else "10%"),
-        ("Ret. IVA", fila["RetIVA"], riva_calc, "2/3 del IVA" if con_iva else "sin IVA no se retiene"),
-    ]
-    variacion = sum(abs(xml - calc) for _, xml, calc, _ in conceptos)
-    if variacion <= TOLERANCIA_IMPUESTOS:
-        return ""
-    partes = [f"{nombre} {xml:,.2f}, debería ser {calc:,.2f} ({regla})"
-              for nombre, xml, calc, regla in conceptos if abs(xml - calc) > UMBRAL_OK]
-    if fila["RetIVA"] > 0 and fila["IVA"] == 0:
-        partes.append("retiene IVA sin cobrar IVA (¿capturó la retención de ISR como IVA?)")
-    tasas = {a_decimal(t) for t in fila.get("_tasas_iva", set())} - {None}
-    if any(t != TASA_IVA for t in tasas):
-        partes.append("el XML usa tasa de IVA " + ", ".join(f"{t:.0%}" for t in sorted(tasas))
-                      + " (¿tasa fronteriza 8%?)")
-    if len(regimenes) > 1:
-        partes.append(f"las facturas traen regímenes distintos ({', '.join(sorted(regimenes))})")
-    return f"Impuestos no cuadran (variación {variacion:,.2f}): " + "; ".join(partes)

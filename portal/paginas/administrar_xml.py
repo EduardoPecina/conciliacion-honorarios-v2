@@ -22,15 +22,14 @@ subido = st.file_uploader("ZIP con los XML", type=["zip"])
 pegado = st.text_area(
     "XML que quieres quitar (uno por renglón)", height=160,
     placeholder="Facturas Q18\\Septiembre\\A1872.xml\nA1890.xml\n6F9619FF-8B86-D011-B42D-00C04FC964FF",
-    help="Copia del Excel de la conciliación (hoja XML sin TXT o Detalle) y pega aquí, todo de una vez: la columna "
+    help="Copia del Excel de validación y pega aquí, todo de una vez: la columna "
          "ArchivoXML o UUID, o filas completas (de cada fila se toma su UUID o su ruta .xml). También sirve escribir "
          "solo el nombre del archivo. El renglón de encabezados y los vacíos se ignoran.")
 con_pdf = st.checkbox("Quitar también el PDF (u otro archivo) que tenga el mismo nombre", value=True,
                       help="Por ejemplo, al quitar A1872.xml también se quita A1872.pdf de la misma carpeta.")
 if subido is None:
-    st.info("Sube el ZIP y pega los XML que quieres quitar. En el Excel de la conciliación, la columna **ArchivoXML** "
-            "dice la ruta de cada XML; la hoja **XML sin TXT** trae los que ninguna línea usó y, en **Qué pasó**, "
-            "por qué.")
+    st.info("Sube el ZIP y pega los folios fiscales de la columna **UUID** del Excel de validación, "
+            "o escribe las rutas dentro del ZIP.")
     st.stop()
 
 

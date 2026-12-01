@@ -1,5 +1,5 @@
 """Configuración y reglas de negocio ajustables: datos del receptor, tasas, tolerancias,
-catálogos del SAT y de SAP. Es el ÚNICO archivo que normalmente hay que editar."""
+catálogos del SAT."""
 
 import os
 import re
@@ -11,7 +11,6 @@ from pathlib import Path
 # CONFIGURACIÓN (lo único que se podría ajustar)
 # ------------------------------------------------------------------
 RFC_SOCIEDAD = "SIN070530EI5"            # RFC receptor obligatorio en los XML
-SOCIEDAD_SAP = "TM26"
 ZONA_HORARIA = "America/Monterrey"       # para saber qué día es (periodo actual)
 
 # Datos del receptor en CFDI 4.0. Si se dejan vacíos, esa validación no se hace (se avisa al iniciar).
@@ -35,8 +34,6 @@ DIFERENCIA_IMPORTE_ES_OBSERVACION = True
 #   True  -> siempre "Detenida".
 UUID_REPETIDO_SIEMPRE_DETIENE = False
 MSG_UUID_REPETIDO = "Verificar con Responsables de Envío de XML"
-MSG_SAP_SIN_IH = ("Discrepancia en Sistema e Información Enviada por Customer Services NOVA, "
-                  "revisar Constancia Fiscal y Alta en el Sistema")
 # True: si la fecha de la línea del TXT no es del periodo, se anota como observación.
 FECHA_TXT_DEBE_SER_DEL_PERIODO = True
 
@@ -50,14 +47,6 @@ PREFIJOS_CLAVE_SERVICIOS = ("80", "81", "82", "83", "84", "85", "86", "93")
 
 ARCHIVO_HISTORIAL = "HistorialUUID.csv"
 
-# Folios únicos para el TXT de SAP (botón "Formatear folios" de Generar TXT, ver folios.py). SAP rechaza un folio que
-# el mismo proveedor ya usó, aunque sea de otro mes, y acepta hasta 16 caracteres: año (2) + quincena (2) +
-# IDProveedor (4) + huella de la factura (el resto).
-LONGITUD_FOLIO = 16
-# La Referencia (columna 11 del TXT) tampoco pasa de 16: si cabe el folio completo, lo lleva; si no, sus últimos
-# caracteres (los que lo distinguen) + "_" + la quincena. Si SAP confirma que acepta más, se sube aquí.
-LONGITUD_REFERENCIA = 16
-ARCHIVO_FOLIOS = "HistorialFolios.csv"
 
 MESES = ["01 Ene", "02 Feb", "03 Mar", "04 Abr", "05 May", "06 Jun",
          "07 Jul", "08 Ago", "09 Sep", "10 Oct", "11 Nov", "12 Dic"]
@@ -82,19 +71,6 @@ REGIMENES = {
     "626": "Régimen Simplificado de Confianza (RESICO)",
 }
 
-# Códigos de retención en SAP (tabla LFBW)
-ISR_SAP = {"RS": "RESICO", "RH": "No RESICO", "RM": "No RESICO", "RE": "Extranjero"}
-
-# Validaciones que una línea DEBE pasar para quedar "Cruzado" (clave -> nombre para el usuario).
-# Todas son obligatorias (SAP y SAT incluidos, a petición de Contabilidad): si alguna no se pudo hacer,
-# la línea queda "Cruzado con observaciones" con "Validaciones no realizadas: ...".
-VALIDACIONES = {
-    "cfdi": "reglas del CFDI",
-    "impuestos": "recálculo de impuestos",
-    "sap": "códigos de retención en SAP",
-    "estado_sat": "estatus del CFDI en el SAT",
-    "historial": "historial de UUID conciliados",
-}
 
 # Estatus del CFDI en el SAT (Vigente / Cancelado): regla obligatoria en cada corrida, con el servicio
 # web oficial de consulta.
@@ -108,9 +84,6 @@ MSG_FACTURA_CANCELADA = "Verificar si el médico envió la factura que sustituye
 
 # Observaciones que no quitan el "Cruzado" (son informativas, no hay nada que revisar)
 INFORMATIVAS = ("Pago quebrado", "Factura PPD", "Sustituye a la factura cancelada")
-# Observaciones que mencionan SAP pero no son discrepancias con SAP
-NO_ES_DISCREPANCIA_SAP = ("Validaciones no realizadas", "No se pudo validar en SAP",
-                          "ID fiscal extranjero")
 
 # Carpeta "Honorarios" (la que contiene _Programa, _Configuracion y los años).
 # Se puede cambiar con la variable de entorno HONORARIOS_RAIZ (lo usan las pruebas).

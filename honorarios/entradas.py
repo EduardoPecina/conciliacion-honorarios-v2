@@ -219,7 +219,7 @@ def _archivo_xml(ruta, carpeta):
     return str(ruta.relative_to(carpeta))
 
 
-def leer_cfdi(ruta, carpeta):
+def leer_cfdi(ruta, carpeta=None, *, nombre=None):
     raiz = ET.parse(ruta).getroot()
     if not raiz.tag.endswith("Comprobante"):
         raise ValueError("no es un CFDI (Comprobante)")
@@ -267,9 +267,9 @@ def leer_cfdi(ruta, carpeta):
     descuento = importe_xml(raiz, "Descuento", obligatorio=False)
     total = importe_xml(raiz, "Total")
     total_calc = subtotal - descuento + iva + otros_tras - ret_isr - ret_iva - otras_ret + loc_tras - loc_ret
-    return {
+    factura = {
         "Descuento": descuento,
-        "ArchivoXML": _archivo_xml(ruta, carpeta),     # ruta relativa: evita choques de nombres en subcarpetas
+        "ArchivoXML": nombre if nombre is not None else _archivo_xml(ruta, carpeta),
         "UUID": (timbre.get("UUID", "") if timbre is not None else "").upper().strip(),
         "Version": raiz.get("Version", ""),
         "FechaXML": (raiz.get("Fecha") or "")[:10],
@@ -306,6 +306,19 @@ def leer_cfdi(ruta, carpeta):
             and c.find("cfdi:Impuestos/cfdi:Traslados/cfdi:Traslado", ns) is None
             and c.find("cfdi:Impuestos/cfdi:Retenciones/cfdi:Retencion", ns) is None),
     }
+    if nombre is not None:
+        for grupo, nodo, suma, atributo in (
+            ("Traslados", "Traslado", iva + otros_tras, "TotalImpuestosTrasladados"),
+            ("Retenciones", "Retencion", ret_isr + ret_iva + otras_ret, "TotalImpuestosRetenidos"),
+        ):
+            ruta_impuesto = f"cfdi:Impuestos/cfdi:{grupo}/cfdi:{nodo}"
+            detalle = sum((importe_xml(i, "Importe")
+                           for c in conceptos for i in c.findall(ruta_impuesto, ns)
+                           if i.get("TipoFactor") != "Exento"), Decimal("0"))
+            factura[f"Dif{grupo}Conceptos"] = detalle - suma
+            if impuestos is not None and atributo in impuestos.attrib:
+                factura[f"Dif{grupo}Declarados"] = importe_xml(impuestos, atributo) - suma
+    return factura
 
 
 def leer_xmls(rutas, carpeta):
