@@ -61,9 +61,13 @@ def leer_historial(datos):
     return historial
 
 
-def validar(facturas, periodo, historial, consultar):
+def validar(facturas, periodo, historial, consultar, progreso_sat=lambda *_: None,
+            progreso_xml=lambda *_: None, resumen_sat=lambda *_: None):
     anio, mes = map(int, periodo.split("-"))
-    estados = consultar_estados(facturas, progreso=lambda *_: None, avisar=lambda *_: None)[0] if consultar else {}
+    estados = {}
+    if consultar:
+        estados, resumen = consultar_estados(facturas, progreso=progreso_sat, avisar=lambda *_: None)
+        resumen_sat(resumen)
     contexto = dict(periodo=periodo, anio=anio, mes=mes, historial=None, estados_sat=estados,
                     uuids=Counter(f["UUID"] for f in facturas))
     filas = []
@@ -98,6 +102,7 @@ def validar(facturas, periodo, historial, consultar):
         fila = {k: v for k, v in factura.items() if isinstance(v, (str, Decimal))}
         filas.append(dict(fila, Resultado=resultado, SAT=estado or ("Sin respuesta" if consultar else "Sin consulta"),
                           Motivos=" | ".join(rechazo + detenido), Observaciones=" | ".join(observaciones)))
+        progreso_xml(len(filas), len(facturas))
     return filas
 
 
