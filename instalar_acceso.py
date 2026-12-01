@@ -46,8 +46,8 @@ def instalar(escritorio, origen):
         for nombre in ("portal", "honorarios"):
             shutil.copytree(origen / nombre, destino / nombre, dirs_exist_ok=True,
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-        for nombre in ("INSTALAR.bat", "ABRIR_CUSTOMER_SERVICES.bat", "instalar_acceso.py",
-                       "requirements-customer.txt", "README.md", "CHANGELOG.md", "LICENSE"):
+        # El instalador se ejecuta desde el ZIP extraído. El acceso directo abre el portal con Python.
+        for nombre in ("README.md", "CHANGELOG.md", "LICENSE"):
             shutil.copy2(origen / nombre, destino / nombre)
         config = destino / "_Configuracion"
         config.mkdir(exist_ok=True)
