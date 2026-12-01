@@ -1,7 +1,9 @@
 """Portal independiente de Customer Services."""
 
 import base64
+import os
 import sys
+from threading import Timer
 from pathlib import Path
 
 import streamlit as st
@@ -114,6 +116,19 @@ pagina = st.navigation([
     st.Page("paginas/administrar_xml.py", title="Administrar carpeta de XML"),
     pagina_historial,
 ])
+if st.sidebar.button("Cerrar portal"):
+    st.session_state.confirmar_cierre = True
+if st.session_state.get("confirmar_cierre"):
+    st.warning("Se cerrará Customer Services en todas las pestañas de esta PC. Descarga lo que quieras conservar.")
+    confirmar, cancelar = st.columns(2)
+    if confirmar.button("Sí, cerrar portal", type="primary"):
+        st.success("Puedes cerrar esta pestaña. Para volver, abre Validador de Honorarios desde el escritorio.")
+        Timer(1.5, os._exit, args=(0,)).start()
+    if cancelar.button("Seguir trabajando"):
+        st.session_state.pop("confirmar_cierre", None)
+        st.rerun()
+    st.stop()
+
 imagen = base64.b64encode(logo.read_bytes()).decode("ascii")
 st.html(
     f'<img src="data:image/png;base64,{imagen}" alt="Logo de la empresa" '
