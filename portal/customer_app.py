@@ -12,6 +12,7 @@ from streamlit.components.v1 import html as mostrar_html
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from honorarios import customer, registro_pagos
+from honorarios.reporte_customer import reporte_validacion
 
 
 def historial_pagos():
@@ -96,7 +97,7 @@ def validar_xml():
     columnas = list(dict.fromkeys(["Resultado", "ArchivoXML", "UUID", "RFCEmisor", "NombreEmisor", "Total",
                                   "SAT", "Motivos", "Observaciones"] + [k for fila in filas for k in fila]))
     st.dataframe([{k: fila.get(k) for k in columnas} for fila in filas], hide_index=True)
-    reporte = customer.excel(columnas, [tuple(fila.get(k) for k in columnas) for fila in filas], "Validación XML")
+    reporte = reporte_validacion(filas)
     st.download_button("Descargar resultados", reporte, f"validacion-{mes}.xlsx")
 
 
