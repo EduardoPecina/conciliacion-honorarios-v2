@@ -129,6 +129,9 @@ def validar_xml():
 
 def generar_txt():
     st.title("Generar TXT")
+    st.download_button("Descargar plantilla vacía", customer.plantilla_txt(),
+                       file_name="Plantilla_TXT_Customer_Services.xlsx",
+                       mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     completo = st.file_uploader("Subir Excel completado para generar el TXT", type=["xlsx"], key="excel-completado")
     if completo:
         try:
