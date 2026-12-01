@@ -82,9 +82,9 @@ def validar(facturas, periodo, historial, consultar):
         if factura["Moneda"] != "MXN":
             detenido = [m for m in detenido if not m.startswith("Moneda ")]
             detenido.append("La moneda del CFDI debe ser MXN.")
-        previos = sorted({f["Periodo"] for f in (historial or {}).get(uuid, []) if f["Periodo"] < periodo})
+        previos = sorted({f["Periodo"] for f in (historial or {}).get(uuid, [])})
         if previos:
-            detenido.append("UUID registrado en periodos anteriores: " + ", ".join(previos))
+            detenido.append("UUID ya aprobado o pagado en el periodo " + ", ".join(previos))
         if uuid and contexto["uuids"][uuid] > 1:
             detenido.append("El mismo UUID aparece más de una vez en el lote.")
         if historial is None:

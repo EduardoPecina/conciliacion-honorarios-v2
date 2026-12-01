@@ -1,5 +1,10 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Catálogo e historial local
+
+- El generador lee el catálogo de proveedores de `_Configuracion` para obtener el ID y nombre por RFC del emisor.
+- Los ZIP de facturas aprobadas o pagadas se registran por acción del analista en una base de UUID. Los duplicados se omiten y los pagos registrados se comprueban al validar y al generar el TXT.
+
 ## 2026-12-01 · Instalación en Windows
 
 - Se agregó `INSTALAR.bat` para instalar las dependencias de Python y crear el acceso directo **Honorarios - Customer Services** en el escritorio del usuario.

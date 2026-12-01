@@ -6,20 +6,32 @@ from pathlib import Path
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from honorarios import customer
+from honorarios import customer, registro_pagos
 
 
 def validar_xml():
     st.title("Validar y extraer XML")
     archivos = st.file_uploader("Facturas XML o ZIP", type=["xml", "zip"], accept_multiple_files=True)
     periodo = st.date_input("Mes de revisión (elige cualquier día del mes)").strftime("%Y-%m")
-    historial = st.file_uploader("Historial de UUID de periodos anteriores", type=["csv"])
-    primer_periodo = st.checkbox("Confirmo que no hay periodos anteriores registrados", disabled=historial is not None)
+    with st.expander("Registrar ZIP de XML ya aprobados o pagados"):
+        pagados = st.file_uploader("ZIP de facturas aprobadas o pagadas", type=["zip"])
+        mes_pago = st.date_input("Periodo de aprobación o pago (elige cualquier día del mes)").strftime("%Y-%m")
+        if st.button("Registrar estos UUID en el historial", disabled=pagados is None):
+            try:
+                nuevos, repetidos = registro_pagos.registrar_zip(pagados.name, pagados.getvalue(), mes_pago)
+                st.session_state.pop("revision", None)
+                st.success(f"UUID nuevos: {nuevos}. XML ya registrados o repetidos: {repetidos}.")
+            except Exception as error:
+                st.error(str(error))
+    historial = st.file_uploader("Historial CSV adicional (opcional)", type=["csv"])
     consultar = st.checkbox("Consultar estado en el SAT", value=True)
     if st.button("Validar facturas", type="primary", disabled=not archivos):
         st.session_state.pop("revision", None)
         try:
-            registro = customer.leer_historial(historial.getvalue()) if historial else {} if primer_periodo else None
+            registro = registro_pagos.registrados()
+            if historial:
+                for uuid, entradas in customer.leer_historial(historial.getvalue()).items():
+                    registro.setdefault(uuid, []).extend(entradas)
             with st.spinner("Validando facturas…"):
                 facturas, errores = customer.leer_archivos(archivos)
                 filas = customer.validar(facturas, periodo, registro, consultar) + errores
@@ -50,11 +62,13 @@ def generar_txt():
     revision = st.session_state.get("revision")
     if revision and any(f["Resultado"] == "✓ Apto" for f in revision[1]):
         st.caption(f"Facturas aptas de la revisión {revision[0]}")
-        catalogo = st.file_uploader("Catálogo de proveedores", type=["xlsx"])
+        ruta = registro_pagos.CATALOGO
+        st.caption(f"Catálogo de proveedores: _Configuracion/{ruta.name}")
+        catalogo = st.file_uploader("Usar otro catálogo en esta sesión (opcional)", type=["xlsx"])
         fecha = st.date_input("Fecha de pago (opcional para el avance)", value=None)
-        if catalogo:
+        if catalogo or ruta.is_file():
             try:
-                proveedores = customer.proveedores(catalogo.getvalue())
+                proveedores = customer.proveedores(catalogo.getvalue() if catalogo else ruta.read_bytes())
                 sin_id = sorted({f["RFCEmisor"] for f in revision[1] if f["Resultado"] == "✓ Apto"
                                  and len(proveedores.get(f["RFCEmisor"], [])) != 1})
                 if sin_id:
@@ -63,6 +77,8 @@ def generar_txt():
                                    customer.avance(revision[1], proveedores, fecha), "avance-txt.xlsx")
             except Exception as error:
                 st.error(str(error))
+        else:
+            st.info("Coloca el catálogo en _Configuracion o selecciónalo arriba.")
     else:
         st.info("Valida los XML para preparar un avance con las facturas aptas.")
     st.caption("Completa en Excel la fecha, Tax, Centro de Costo y Cuenta Contable antes de generar el TXT.")
@@ -70,6 +86,9 @@ def generar_txt():
     if completo:
         try:
             txt = customer.txt_final(completo.getvalue())
+            historial_pago = registro_pagos.registrados()
+            if any(linea.split("\t")[2] in historial_pago for linea in txt.decode("cp1252").splitlines()):
+                raise ValueError("El Excel contiene un UUID que ya fue aprobado o pagado. Revisa el lote.")
             st.download_button("Descargar TXT", txt, "honorarios.txt", mime="text/plain")
         except Exception as error:
             st.error(str(error))
