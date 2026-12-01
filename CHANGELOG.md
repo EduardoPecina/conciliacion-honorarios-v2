@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Aviso final de cierre
+
+- Al confirmar el cierre, la pestaña muestra cómo volver a abrir el Validador de Honorarios desde el escritorio. El mensaje permanece visible al detenerse el servidor.
+
 ## 2026-12-01 · Actualización desde el ZIP
 
 - La instalación actualiza el portal del escritorio sin copiar ni sobrescribir los archivos de lotes en esa carpeta. El acceso directo abre el programa mediante Python.
