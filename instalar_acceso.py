@@ -17,10 +17,7 @@ def crear(escritorio, carpeta):
     python = Path(sys.executable)
     sin_consola = python.with_name("pythonw.exe")
     destino = sin_consola if sin_consola.is_file() else python
-    argumentos = subprocess.list2cmdline([
-        "-B", "-m", "streamlit", "run", str(aplicacion),
-        "--server.address=127.0.0.1", "--browser.gatherUsageStats=false",
-    ])
+    argumentos = subprocess.list2cmdline(["-B", str(carpeta / "portal" / "abrir_validador.py")])
     ruta = escritorio / "Validador de Honorarios.lnk"
     enlace = pythoncom.CoCreateInstance(shell.CLSID_ShellLink, None,
                                         pythoncom.CLSCTX_INPROC_SERVER, shell.IID_IShellLink)
