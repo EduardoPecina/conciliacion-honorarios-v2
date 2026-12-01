@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Resumen y aclaraciones del catálogo
+
+- La revisión presenta totales por estatus antes de la descarga. Los RFC con varios ID muestran los números en conflicto en el portal y en las observaciones del Excel.
+
 ## 2026-12-01 · Duplicados e IDProveedor
 
 - La validación utiliza el historial local de pagos. Los XML aptos repetidos se identifican como Apto (Duplicado) y generan un solo renglón por UUID en el avance. El Excel incluye el IDProveedor del catálogo junto al RFC del emisor.
