@@ -1,4 +1,6 @@
 """Instala el acceso directo del portal de Customer Services en Windows."""
+import shutil
+import sqlite3
 import subprocess
 import sys
 from pathlib import Path
@@ -29,6 +31,32 @@ def crear(escritorio, carpeta):
     return ruta
 
 
+def instalar(escritorio, origen):
+    destino = escritorio / "Validador de Honorarios - Customer Services"
+    if origen.resolve() != destino.resolve():
+        destino.mkdir(exist_ok=True)
+        for nombre in ("portal", "honorarios"):
+            shutil.copytree(origen / nombre, destino / nombre, dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        for nombre in ("INSTALAR.bat", "ABRIR_CUSTOMER_SERVICES.bat", "instalar_acceso.py",
+                       "requirements-customer.txt", "README.md", "CHANGELOG.md", "LICENSE"):
+            shutil.copy2(origen / nombre, destino / nombre)
+        config = destino / "_Configuracion"
+        config.mkdir(exist_ok=True)
+        for archivo in (origen / "_Configuracion").iterdir():
+            copia = config / archivo.name
+            if not archivo.is_file() or copia.exists() or archivo.name.endswith(("-wal", "-shm", "-journal")):
+                continue
+            if archivo.name == "HistorialUUID.sqlite":
+                from contextlib import closing
+                with closing(sqlite3.connect(archivo.as_uri() + "?mode=ro", uri=True)) as fuente:
+                    with closing(sqlite3.connect(copia)) as nueva:
+                        fuente.backup(nueva)
+            else:
+                shutil.copy2(archivo, copia)
+    return crear(escritorio, destino)
+
+
 if __name__ == "__main__":
     escritorio = Path(shell.SHGetFolderPath(0, shellcon.CSIDL_DESKTOPDIRECTORY, 0, 0))
-    print("Acceso directo creado:", crear(escritorio, Path(__file__).resolve().parent))
+    print("Acceso directo creado:", instalar(escritorio, Path(__file__).resolve().parent))
