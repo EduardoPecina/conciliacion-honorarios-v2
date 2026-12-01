@@ -172,7 +172,11 @@ def avance(filas, catalogo, fecha):
             continue
         incluidos.add(f["UUID"])
         coincidencias = catalogo.get(f["RFCEmisor"], [])
-        proveedor, nombre = coincidencias[0] if len(coincidencias) == 1 else ("", "")
+        ids = {i for i, _ in coincidencias if i}
+        if len(ids) != 1:
+            continue
+        proveedor = next(iter(ids))
+        nombre = next(n for i, n in coincidencias if i == proveedor)
         valores.append((fecha, proveedor, f["UUID"], f["Total"], "X", "", "001", "", "", "T",
                         nombre, f["RFCEmisor"], referencia(proveedor, fecha) if proveedor and fecha else ""))
     return excel(COLUMNAS + AUXILIARES, valores, "Avance TXT")
