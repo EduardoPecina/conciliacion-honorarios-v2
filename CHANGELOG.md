@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Generar TXT desde el Excel completado
+
+- La pestaña muestra una sola carga de Excel y habilita la descarga del TXT cuando el archivo pasa las validaciones.
+
 ## 2026-12-01 · IDProveedor sin RFC
 
 - Se identifican en el catálogo los ID sin RFC. Una coincidencia por nombre sirve para aclarar la incidencia y no autoriza un pago. El TXT también verifica los ID sin RFC antes de descargar.
