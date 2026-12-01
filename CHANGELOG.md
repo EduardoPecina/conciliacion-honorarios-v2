@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Carpeta del programa en el escritorio
+
+- El instalador copia el portal y su configuración al escritorio, conserva los datos existentes y apunta el acceso directo a la copia instalada.
+
 ## 2026-12-01 · Validador de Honorarios en el escritorio
 
 - El instalador crea automáticamente el acceso directo de Customer Services con la API de Windows, incluso cuando PowerShell opera en modo restringido.
