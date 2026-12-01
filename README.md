@@ -6,6 +6,8 @@
 2. El instalador copia el programa a **Escritorio → Validador de Honorarios - Customer Services**, incluidas las carpetas `portal`, `honorarios` y `_Configuracion`. Al actualizar conserva el catálogo y el historial de esa instalación.
 3. Abre **Validador de Honorarios** desde el acceso directo del escritorio.
 
+Cada intento de instalación o actualización reemplaza `%LOCALAPPDATA%\Validador de Honorarios\Instalacion.txt`. Si falla, el instalador muestra la ruta y selecciona el archivo en el Explorador para compartirlo con soporte.
+
 Consulta el [changelog](CHANGELOG.md) para ver los cambios de esta edición.
 
 ## Uso del portal
