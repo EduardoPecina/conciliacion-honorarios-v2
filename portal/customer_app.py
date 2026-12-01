@@ -129,6 +129,16 @@ def validar_xml():
 
 def generar_txt():
     st.title("Generar TXT")
+    st.subheader("¿Cómo lleno la plantilla?")
+    st.markdown(
+        "1. Descarga la **plantilla vacía**. Conserva los encabezados de las columnas A a J y captura una fila por factura lista para pagar.\n"
+        "2. Escribe la **Fecha** de pago como fecha de Excel. En **ID Proveedor** coloca el número interno del catálogo, "
+        "en **Folio** el UUID completo del XML y en **Monto** el importe del pago.\n"
+        "3. Completa **Tax**, **Centro de Costo** y **Cuenta Contable** con los códigos asignados. "
+        "Los valores fijos son **X** en la columna X, **001** en la columna 1 y **T** en PM.\n"
+        "4. Guarda el archivo como **.xlsx** y súbelo en **Subir Excel completado**. "
+        "Si el portal indica un error, corrige el Excel y vuelve a subirlo. Cuando pase las validaciones, pulsa **Descargar TXT**."
+    )
     st.download_button("Descargar plantilla vacía", customer.plantilla_txt(),
                        file_name="Plantilla_TXT_Customer_Services.xlsx",
                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
