@@ -11,7 +11,7 @@ import streamlit as st
 from streamlit.components.v1 import html as mostrar_html
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from honorarios import customer, registro_pagos
+from honorarios import __version__, customer, registro_pagos
 from honorarios.resumen_customer import preparar_resumen, revisar_ids_sin_rfc
 from honorarios.reporte_customer import reporte_validacion
 
@@ -167,6 +167,8 @@ pagina = st.navigation([
     st.Page("paginas/administrar_xml.py", title="📁 Administrar carpeta de XML"),
     pagina_historial,
 ])
+st.sidebar.divider()
+st.sidebar.caption(f"Validador de Honorarios · versión {__version__}")
 if st.sidebar.button("Cerrar portal"):
     st.session_state.confirmar_cierre = True
 if st.session_state.get("confirmar_cierre"):
