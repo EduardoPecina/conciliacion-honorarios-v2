@@ -12,6 +12,7 @@ from streamlit.components.v1 import html as mostrar_html
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from honorarios import customer, registro_pagos
+from honorarios.resumen_customer import preparar_resumen, identificar
 from honorarios.reporte_customer import reporte_validacion
 
 
@@ -93,22 +94,33 @@ def validar_xml():
     try:
         catalogo = customer.proveedores(registro_pagos.CATALOGO.read_bytes())
     except Exception as error:
-        catalogo = {}
+        catalogo = None
         st.warning(f"No se pudo leer el catálogo de proveedores. Los ID quedarán vacíos. {error}")
-    sin_id = set()
-    for fila in filas:
-        rfc = fila.get("RFCEmisor")
-        coincidencias = catalogo.get(rfc, [])
-        fila["IDProveedor"] = coincidencias[0][0] if len(coincidencias) == 1 else ""
-        if rfc and not fila["IDProveedor"]:
-            sin_id.add(rfc)
-    if sin_id:
-        st.warning(f"RFC sin coincidencia única en el catálogo: {len(sin_id)}. Revisa los IDProveedor vacíos.")
+    filas, conteo, incidencias = preparar_resumen(filas, catalogo)
+    st.subheader("Resumen de la revisión")
+    st.caption(f"Periodo {mes} · Conteo por archivo XML")
+    tarjetas = st.columns(5)
+    aptos = sum(conteo[estado] for estado in customer.APTOS)
+    for tarjeta, (etiqueta, valor) in zip(tarjetas, (
+        ("XML revisados", len(filas)), ("✅ Aptos", aptos),
+        ("⛔ Rechazar", conteo["Rechazar"]), ("✋ Detener", conteo["Detener"]),
+        ("⏳ Pendientes", sum(n for estado, n in conteo.items() if estado.startswith("Pendiente"))),
+    )):
+        tarjeta.metric(etiqueta, valor)
+    if conteo["Apto (Duplicado)"]:
+        st.caption(f"Entre los aptos hay {conteo['Apto (Duplicado)']} archivos marcados como duplicados.")
+    if incidencias:
+        st.subheader("Aclaraciones del catálogo")
+        st.caption("Revisa estos RFC antes de asignar el IDProveedor del pago.")
+        st.dataframe([{"RFC del médico": rfc, "Aclaración": aviso}
+                      for rfc, aviso in sorted(incidencias.items())], hide_index=True)
+    reporte = reporte_validacion(filas)
+    st.download_button("Descargar resultados en Excel", reporte, f"validacion-{mes}.xlsx")
+    st.subheader("Detalle por XML")
     columnas = list(dict.fromkeys(["Resultado", "ArchivoXML", "UUID", "IDProveedor", "RFCEmisor", "NombreEmisor", "Total",
                                   "SAT", "Motivos", "Observaciones"] + [k for fila in filas for k in fila]))
     st.dataframe([{k: fila.get(k) for k in columnas} for fila in filas], hide_index=True)
-    reporte = reporte_validacion(filas)
-    st.download_button("Descargar resultados", reporte, f"validacion-{mes}.xlsx")
+
 
 
 def generar_txt():
@@ -126,7 +138,9 @@ def generar_txt():
                 sin_id = sorted({f["RFCEmisor"] for f in revision[1] if f["Resultado"] in customer.APTOS
                                  and len(proveedores.get(f["RFCEmisor"], [])) != 1})
                 if sin_id:
-                    st.warning("Completa el ID en Excel para los RFC sin coincidencia única: " + ", ".join(sin_id))
+                    st.warning("Completa el IDProveedor en Excel para estos médicos.")
+                    st.dataframe([{"RFC del médico": rfc, "Aclaración": identificar(proveedores, rfc)[1]}
+                                  for rfc in sin_id], hide_index=True)
                 st.download_button("Descargar avance con folios fiscales",
                                    customer.avance(revision[1], proveedores, fecha), "avance-txt.xlsx")
             except Exception as error:
