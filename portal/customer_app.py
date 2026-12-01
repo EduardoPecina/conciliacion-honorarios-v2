@@ -1,5 +1,6 @@
 """Portal independiente de Customer Services."""
 
+from datetime import date
 import base64
 import os
 import sys
@@ -32,12 +33,25 @@ def historial_pagos():
 
 def validar_xml():
     st.title("Validar y extraer XML")
+    hoy = date.today()
+    nombres = "Enero Febrero Marzo Abril Mayo Junio Julio Agosto Septiembre Octubre Noviembre Diciembre".split()
+    col_anio, col_mes = st.columns(2)
+    anio = col_anio.selectbox("Año", [hoy.year - 1, hoy.year], index=1)
+    meses = list(range(1, (hoy.month if anio == hoy.year else 12) + 1))
+    if st.session_state.get("mes_revision") not in meses:
+        st.session_state.mes_revision = meses[-1]
+    mes = col_mes.selectbox("Mes", meses, key="mes_revision", format_func=lambda n: nombres[n - 1])
+    periodo = f"{anio}-{mes:02d}"
+    st.caption(f"Hoy es {hoy.day} de {nombres[hoy.month - 1].lower()} de {hoy.year}.")
+    confirmado = True
+    if (anio, mes) != (hoy.year, hoy.month):
+        st.warning(f"{nombres[mes - 1]} de {anio} no es el mes vigente.")
+        confirmado = st.checkbox(f"Sí, quiero revisar {nombres[mes - 1].lower()} de {anio}", key=f"confirmar-{periodo}")
     archivos = st.file_uploader("Facturas XML o ZIP", type=["xml", "zip"], accept_multiple_files=True)
-    periodo = st.date_input("Mes de revisión (elige cualquier día del mes)").strftime("%Y-%m")
     st.page_link(pagina_historial, label="Registrar un ZIP de facturas ya aprobadas o pagadas")
     historial = st.file_uploader("Historial CSV adicional (opcional)", type=["csv"])
     consultar = st.checkbox("Consultar estado en el SAT", value=True)
-    if st.button("Validar facturas", type="primary", disabled=not archivos):
+    if st.button("Validar facturas", type="primary", disabled=not archivos or not confirmado):
         st.session_state.pop("revision", None)
         try:
             registro = registro_pagos.registrados()
@@ -46,7 +60,24 @@ def validar_xml():
                     registro.setdefault(uuid, []).extend(entradas)
             with st.spinner("Validando facturas…"):
                 facturas, errores = customer.leer_archivos(archivos)
-                filas = customer.validar(facturas, periodo, registro, consultar) + errores
+                barra_sat = st.progress(0, text="Consulta al SAT") if consultar else None
+                barra_xml = st.progress(0, text="Validación de facturas")
+
+                def avance_sat(hechas, total):
+                    barra_sat.progress(hechas / total, text=f"Consulta al SAT: {hechas}/{total} UUID")
+
+                def avance_xml(hechas, total):
+                    if hechas == total or hechas % max(1, total // 100) == 0:
+                        barra_xml.progress(hechas / total, text=f"Validación de facturas: {hechas}/{total}")
+
+                def fin_sat(resumen):
+                    barra_sat.empty()
+                    st.caption(resumen)
+
+                filas = customer.validar(facturas, periodo, registro, consultar,
+                                         avance_sat, avance_xml, fin_sat) + errores
+                if not facturas:
+                    barra_xml.empty()
         except Exception as error:
             st.error(str(error))
             return
