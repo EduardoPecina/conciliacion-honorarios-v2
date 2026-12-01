@@ -125,6 +125,18 @@ def validar_xml():
 
 def generar_txt():
     st.title("Generar TXT")
+    st.caption("Prepara el Excel de las facturas listas para pagar y súbelo aquí para generar el TXT.")
+    with st.expander("¿Cómo armo el Excel?", expanded=True):
+        st.markdown(
+            "1. Valida los XML y descarga el **avance con folios fiscales**, o usa la plantilla vacía para capturar las filas.\n"
+            "2. Conserva los encabezados de A a J y usa una fila por factura aprobada. El **Folio** es el UUID completo. "
+            "Revisa el ID del proveedor y el monto, y completa Fecha, Tax, Centro de Costo y Cuenta Contable.\n"
+            "3. Las columnas fijas llevan **X**, **001** y **T**. Guarda el Excel y súbelo en **Excel completado**. "
+            "El TXT exporta las diez columnas autorizadas. El nombre del médico, RFC y referencia del avance son auxiliares."
+        )
+    st.download_button("Descargar plantilla vacía", customer.plantilla_txt(),
+                       file_name="Plantilla_TXT_Customer_Services.xlsx",
+                       mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     revision = st.session_state.get("revision")
     if revision and any(f["Resultado"] in customer.APTOS for f in revision[1]):
         st.caption(f"Facturas aptas de la revisión {revision[0]}")
