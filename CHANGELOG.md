@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 1.0.0 · 2026-12-01
+
+- Primera versión numerada de Customer Services. El menú lateral muestra la versión instalada para identificarla en los reportes de errores.
+
 ## 2026-12-01 · Periodo de revisión y controles azules
 
 - La validación recuerda comprobar que los XML correspondan al mes seleccionado. El instalador incluye la configuración de Streamlit con el azul del portal y el límite de carga de 500 MB por archivo.
