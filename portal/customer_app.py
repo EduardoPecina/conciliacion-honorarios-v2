@@ -9,20 +9,28 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from honorarios import customer, registro_pagos
 
 
+def historial_pagos():
+    st.title("Historial de pagos")
+    st.write("Usa esta sección cuando las facturas ya estén aprobadas o pagadas. Así el portal podrá avisarte si vuelven a presentarse.")
+    pagados = st.file_uploader("1. Selecciona el ZIP con los XML aprobados o pagados", type=["zip"])
+    fecha = st.date_input("2. Elige una fecha del mes en que se aprobaron o pagaron")
+    periodo = fecha.strftime("%Y-%m")
+    if pagados:
+        st.write(f"Vas a registrar {pagados.name} en el periodo {fecha:%m/%Y}.")
+    if st.button("3. Confirmar y registrar pagos", type="primary", disabled=pagados is None):
+        try:
+            nuevos, repetidos = registro_pagos.registrar_zip(pagados.name, pagados.getvalue(), periodo)
+            st.session_state.pop("revision", None)
+            st.success(f"Registro completado. Facturas nuevas: {nuevos}. Repetidas que se omitieron: {repetidos}.")
+        except Exception as error:
+            st.error(f"No se pudo registrar el ZIP. {error}")
+
+
 def validar_xml():
     st.title("Validar y extraer XML")
     archivos = st.file_uploader("Facturas XML o ZIP", type=["xml", "zip"], accept_multiple_files=True)
     periodo = st.date_input("Mes de revisión (elige cualquier día del mes)").strftime("%Y-%m")
-    with st.expander("Registrar ZIP de XML ya aprobados o pagados"):
-        pagados = st.file_uploader("ZIP de facturas aprobadas o pagadas", type=["zip"])
-        mes_pago = st.date_input("Periodo de aprobación o pago (elige cualquier día del mes)").strftime("%Y-%m")
-        if st.button("Registrar estos UUID en el historial", disabled=pagados is None):
-            try:
-                nuevos, repetidos = registro_pagos.registrar_zip(pagados.name, pagados.getvalue(), mes_pago)
-                st.session_state.pop("revision", None)
-                st.success(f"UUID nuevos: {nuevos}. XML ya registrados o repetidos: {repetidos}.")
-            except Exception as error:
-                st.error(str(error))
+    st.page_link(pagina_historial, label="Registrar un ZIP de facturas ya aprobadas o pagadas", icon="📂")
     historial = st.file_uploader("Historial CSV adicional (opcional)", type=["csv"])
     consultar = st.checkbox("Consultar estado en el SAT", value=True)
     if st.button("Validar facturas", type="primary", disabled=not archivos):
@@ -95,8 +103,10 @@ def generar_txt():
 
 
 st.set_page_config(page_title="Honorarios · Customer Services", page_icon="🩺", layout="wide")
+pagina_historial = st.Page(historial_pagos, title="Historial de pagos", icon="📂")
 st.navigation([
     st.Page(validar_xml, title="Validar y extraer XML", icon="✅", default=True),
     st.Page(generar_txt, title="Generar TXT", icon="📄"),
     st.Page("paginas/administrar_xml.py", title="Administrar carpeta de XML", icon="🗂️"),
+    pagina_historial,
 ]).run()
