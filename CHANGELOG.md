@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · IDProveedor sin RFC
+
+- Se identifican en el catálogo los ID sin RFC. Una coincidencia por nombre sirve para aclarar la incidencia y no autoriza un pago. El TXT también verifica los ID sin RFC antes de descargar.
+
 ## 2026-12-01 · IDProveedor obligatorio para aprobar
 
 - Una factura fiscalmente apta queda detenida si el catálogo no permite confirmar un único IDProveedor. El resumen, el reporte y el avance de pagos aplican esta regla.
