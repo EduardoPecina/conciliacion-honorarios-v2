@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8">
+<main id="portal-cerrado" lang="es" style="max-width:42rem;margin:15vh auto;padding:2rem;font:18px/1.55 system-ui;color:#17324d">
+  <h1>El portal se cerró</h1>
+  <p>Se detuvieron todos los procesos del portal. Ya puedes cerrar esta pestaña.</p>
+  <p>Para volver a abrirlo, haz doble clic en <strong>Validador de Honorarios</strong> en tu escritorio.</p>
+</main>
+<script>
+const pagina = window.parent.document;
+const aviso = pagina.importNode(document.getElementById("portal-cerrado"), true);
+const estilo = pagina.createElement("style");
+estilo.textContent = "body {background:white!important} body > :not(#portal-cerrado) {display:none!important}";
+pagina.head.appendChild(estilo);
+pagina.title = "Validador de Honorarios · Cerrado";
+pagina.body.replaceChildren(aviso);
+</script>
