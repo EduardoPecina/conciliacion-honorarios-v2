@@ -2,9 +2,9 @@
 
 ## Instalación en Windows
 
-1. Descarga y extrae el ZIP del repositorio en la carpeta donde quieras conservar el portal.
-2. Con Python 3 instalado, ejecuta **INSTALAR.bat** con doble clic. Instala las dependencias para tu usuario y crea en el escritorio el acceso directo **Validador de Honorarios**.
-3. En adelante, abre el portal desde ese acceso directo. Si mueves la carpeta del programa, vuelve a ejecutar el instalador desde la nueva ubicación. `ABRIR_CUSTOMER_SERVICES.bat` también permite abrir el portal desde la carpeta.
+1. Descarga y extrae el ZIP. Ejecuta **INSTALAR.bat** desde la carpeta extraída.
+2. El instalador copia el programa a **Escritorio → Validador de Honorarios - Customer Services**, incluidas las carpetas `portal`, `honorarios` y `_Configuracion`. Al actualizar conserva el catálogo y el historial de esa instalación.
+3. Abre **Validador de Honorarios** desde el acceso directo del escritorio.
 
 Consulta el [changelog](CHANGELOG.md) para ver los cambios de esta edición.
 
