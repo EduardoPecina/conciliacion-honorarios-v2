@@ -1,5 +1,6 @@
 """Portal independiente de Customer Services."""
 
+import base64
 import sys
 from pathlib import Path
 
@@ -30,7 +31,7 @@ def validar_xml():
     st.title("Validar y extraer XML")
     archivos = st.file_uploader("Facturas XML o ZIP", type=["xml", "zip"], accept_multiple_files=True)
     periodo = st.date_input("Mes de revisión (elige cualquier día del mes)").strftime("%Y-%m")
-    st.page_link(pagina_historial, label="Registrar un ZIP de facturas ya aprobadas o pagadas", icon="📂")
+    st.page_link(pagina_historial, label="Registrar un ZIP de facturas ya aprobadas o pagadas")
     historial = st.file_uploader("Historial CSV adicional (opcional)", type=["csv"])
     consultar = st.checkbox("Consultar estado en el SAT", value=True)
     if st.button("Validar facturas", type="primary", disabled=not archivos):
@@ -102,19 +103,20 @@ def generar_txt():
             st.error(str(error))
 
 
-st.set_page_config(page_title="Honorarios · Customer Services", page_icon="🩺", layout="wide")
-recursos = Path(__file__).resolve().parent / "recursos"
-for extension in ("png", "jpg", "jpeg", "svg"):
-    logo = recursos / f"logo.{extension}"
-    if logo.is_file():
-        st.logo(str(logo))
-        st.image(str(logo), width=180)
-        break
+logo = Path(__file__).resolve().parent / "recursos" / "logo.png"
+st.set_page_config(page_title="Validador de Honorarios", page_icon=str(logo), layout="wide")
+st.logo(str(logo), icon_image=str(logo))
 
-pagina_historial = st.Page(historial_pagos, title="Historial de pagos", icon="📂")
-st.navigation([
-    st.Page(validar_xml, title="Validar y extraer XML", icon="✅", default=True),
-    st.Page(generar_txt, title="Generar TXT", icon="📄"),
-    st.Page("paginas/administrar_xml.py", title="Administrar carpeta de XML", icon="🗂️"),
+pagina_historial = st.Page(historial_pagos, title="Historial de pagos")
+pagina = st.navigation([
+    st.Page(validar_xml, title="Validar y extraer XML", default=True),
+    st.Page(generar_txt, title="Generar TXT"),
+    st.Page("paginas/administrar_xml.py", title="Administrar carpeta de XML"),
     pagina_historial,
-]).run()
+])
+imagen = base64.b64encode(logo.read_bytes()).decode("ascii")
+st.html(
+    f'<img src="data:image/png;base64,{imagen}" alt="Logo de la empresa" '
+    'style="width:220px;max-width:100%;height:auto;background:white;border-radius:6px">',
+)
+pagina.run()
