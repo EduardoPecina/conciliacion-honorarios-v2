@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Instalación con PowerShell restringido
+
+- Cuando Windows restringe la creación automática del acceso directo, el instalador confirma que las dependencias están instaladas y abre el Explorador para terminar desde el menú contextual.
+
 ## 2026-12-01 · Historial de pagos en el menú lateral
 
 - El registro de pagos tiene una pantalla propia con tres pasos para cargar el ZIP, elegir el mes y confirmar. La pantalla muestra cuántas facturas se agregaron y cuántas estaban repetidas.
