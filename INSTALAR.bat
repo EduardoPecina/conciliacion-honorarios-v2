@@ -11,8 +11,9 @@ call :instalar >> "%REGISTRO%" 2>&1
 set "RESULTADO=%ERRORLEVEL%"
 >> "%REGISTRO%" echo Fin: %DATE% %TIME% - Codigo de salida: %RESULTADO%
 if not "%RESULTADO%"=="0" goto :error
+"%PYTHON%" -B "%~dp0instalar_acceso.py" --guardar-registro "%REGISTRO%"
+if errorlevel 1 echo No se pudo copiar el registro al escritorio. Respaldo: "%REGISTRO%"
 echo Instalacion completada. Abre Validador de Honorarios desde el escritorio.
-echo Registro: "%REGISTRO%"
 pause
 exit /b 0
 
@@ -36,6 +37,7 @@ echo Copiando el programa y creando el acceso directo...
 exit /b %ERRORLEVEL%
 
 :error
+if defined PYTHON "%PYTHON%" -B "%~dp0instalar_acceso.py" --guardar-registro "%REGISTRO%" 2>nul
 type "%REGISTRO%"
 echo.
 echo La instalacion no se completo. Comparte este archivo con soporte:
