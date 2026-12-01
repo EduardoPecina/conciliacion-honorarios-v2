@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Duplicados e IDProveedor
+
+- La validación utiliza el historial local de pagos. Los XML aptos repetidos se identifican como Apto (Duplicado) y generan un solo renglón por UUID en el avance. El Excel incluye el IDProveedor del catálogo junto al RFC del emisor.
+
 ## 2026-12-01 · Excel de validación
 
 - El reporte agrupa los datos fiscales y los importes, calcula la base después de descuento y usa colores por Status. Motivos y Observaciones cierran cada fila.
