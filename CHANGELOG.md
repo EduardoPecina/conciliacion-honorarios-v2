@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Plantilla descargable
+
+- Generar TXT vuelve a ofrecer la plantilla vacía junto a la carga del Excel completado.
+
 ## 2026-12-01 · Generar TXT desde el Excel completado
 
 - La pestaña muestra una sola carga de Excel y habilita la descarga del TXT cuando el archivo pasa las validaciones.
