@@ -50,15 +50,11 @@ def validar_xml():
         confirmado = st.checkbox(f"Sí, quiero revisar {nombres[mes - 1].lower()} de {anio}", key=f"confirmar-{periodo}")
     archivos = st.file_uploader("Facturas XML o ZIP", type=["xml", "zip"], accept_multiple_files=True)
     st.page_link(pagina_historial, label="Registrar un ZIP de facturas ya aprobadas o pagadas")
-    historial = st.file_uploader("Historial CSV adicional (opcional)", type=["csv"])
     consultar = st.checkbox("Consultar estado en el SAT", value=True)
     if st.button("Validar facturas", type="primary", disabled=not archivos or not confirmado):
         st.session_state.pop("revision", None)
         try:
             registro = registro_pagos.registrados()
-            if historial:
-                for uuid, entradas in customer.leer_historial(historial.getvalue()).items():
-                    registro.setdefault(uuid, []).extend(entradas)
             with st.spinner("Validando facturas…"):
                 facturas, errores = customer.leer_archivos(archivos)
                 barra_sat = st.progress(0, text="Consulta al SAT") if consultar else None
@@ -94,7 +90,21 @@ def validar_xml():
     if not filas:
         st.info("Los archivos seleccionados no contienen facturas XML.")
         return
-    columnas = list(dict.fromkeys(["Resultado", "ArchivoXML", "UUID", "RFCEmisor", "NombreEmisor", "Total",
+    try:
+        catalogo = customer.proveedores(registro_pagos.CATALOGO.read_bytes())
+    except Exception as error:
+        catalogo = {}
+        st.warning(f"No se pudo leer el catálogo de proveedores. Los ID quedarán vacíos. {error}")
+    sin_id = set()
+    for fila in filas:
+        rfc = fila.get("RFCEmisor")
+        coincidencias = catalogo.get(rfc, [])
+        fila["IDProveedor"] = coincidencias[0][0] if len(coincidencias) == 1 else ""
+        if rfc and not fila["IDProveedor"]:
+            sin_id.add(rfc)
+    if sin_id:
+        st.warning(f"RFC sin coincidencia única en el catálogo: {len(sin_id)}. Revisa los IDProveedor vacíos.")
+    columnas = list(dict.fromkeys(["Resultado", "ArchivoXML", "UUID", "IDProveedor", "RFCEmisor", "NombreEmisor", "Total",
                                   "SAT", "Motivos", "Observaciones"] + [k for fila in filas for k in fila]))
     st.dataframe([{k: fila.get(k) for k in columnas} for fila in filas], hide_index=True)
     reporte = reporte_validacion(filas)
@@ -104,7 +114,7 @@ def validar_xml():
 def generar_txt():
     st.title("Generar TXT")
     revision = st.session_state.get("revision")
-    if revision and any(f["Resultado"] == "✓ Apto" for f in revision[1]):
+    if revision and any(f["Resultado"] in customer.APTOS for f in revision[1]):
         st.caption(f"Facturas aptas de la revisión {revision[0]}")
         ruta = registro_pagos.CATALOGO
         st.caption(f"Catálogo de proveedores: _Configuracion/{ruta.name}")
@@ -113,7 +123,7 @@ def generar_txt():
         if catalogo or ruta.is_file():
             try:
                 proveedores = customer.proveedores(catalogo.getvalue() if catalogo else ruta.read_bytes())
-                sin_id = sorted({f["RFCEmisor"] for f in revision[1] if f["Resultado"] == "✓ Apto"
+                sin_id = sorted({f["RFCEmisor"] for f in revision[1] if f["Resultado"] in customer.APTOS
                                  and len(proveedores.get(f["RFCEmisor"], [])) != 1})
                 if sin_id:
                     st.warning("Completa el ID en Excel para los RFC sin coincidencia única: " + ", ".join(sin_id))
