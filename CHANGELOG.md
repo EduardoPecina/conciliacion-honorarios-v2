@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Excel de validación
+
+- El reporte agrupa los datos fiscales y los importes, calcula la base después de descuento y usa colores por Status. Motivos y Observaciones cierran cada fila.
+
 ## 2026-12-01 · Periodo y avance de la revisión
 
 - Se recuperaron los selectores de año y mes y la confirmación de periodos anteriores. La revisión muestra el avance de la consulta al SAT y el número de facturas validadas.
