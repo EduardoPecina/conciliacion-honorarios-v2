@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · IDProveedor obligatorio para aprobar
+
+- Una factura fiscalmente apta queda detenida si el catálogo no permite confirmar un único IDProveedor. El resumen, el reporte y el avance de pagos aplican esta regla.
+
 ## 2026-12-01 · Plantilla de Generar TXT
 
 - Se recuperaron las instrucciones de captura y el Excel vacío descargable con las diez columnas autorizadas. La exportación conserva los ceros iniciales en los códigos capturados como texto.
