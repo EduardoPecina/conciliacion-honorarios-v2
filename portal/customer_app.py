@@ -12,7 +12,7 @@ from streamlit.components.v1 import html as mostrar_html
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from honorarios import customer, registro_pagos
-from honorarios.resumen_customer import preparar_resumen, identificar, revisar_ids_sin_rfc
+from honorarios.resumen_customer import preparar_resumen, revisar_ids_sin_rfc
 from honorarios.reporte_customer import reporte_validacion
 
 
@@ -54,7 +54,6 @@ def validar_xml():
     consultar = st.checkbox("Consultar estado en el SAT", value=True)
     if st.button("Validar facturas", type="primary", disabled=not archivos or not confirmado):
         st.session_state.pop("revision", None)
-        st.session_state.pop("filas_para_avance", None)
         try:
             registro = registro_pagos.registrados()
             with st.spinner("Validando facturas…"):
@@ -98,7 +97,6 @@ def validar_xml():
         catalogo = None
         st.warning(f"No se pudo leer el catálogo de proveedores. Los ID quedarán vacíos. {error}")
     filas, conteo, incidencias = preparar_resumen(filas, catalogo)
-    st.session_state.filas_para_avance = filas
     st.subheader("Resumen de la revisión")
     st.caption(f"Periodo {mes} · Conteo por archivo XML")
     tarjetas = st.columns(5)
@@ -131,45 +129,7 @@ def validar_xml():
 
 def generar_txt():
     st.title("Generar TXT")
-    st.caption("Prepara el Excel de las facturas listas para pagar y súbelo aquí para generar el TXT.")
-    with st.expander("¿Cómo armo el Excel?", expanded=True):
-        st.markdown(
-            "1. Valida los XML y descarga el **avance con folios fiscales**, o usa la plantilla vacía para capturar las filas.\n"
-            "2. Conserva los encabezados de A a J y usa una fila por factura aprobada. El **Folio** es el UUID completo. "
-            "Revisa el ID del proveedor y el monto, y completa Fecha, Tax, Centro de Costo y Cuenta Contable.\n"
-            "3. Las columnas fijas llevan **X**, **001** y **T**. Guarda el Excel y súbelo en **Excel completado**. "
-            "El TXT exporta las diez columnas autorizadas. El nombre del médico, RFC y referencia del avance son auxiliares."
-        )
-    st.download_button("Descargar plantilla vacía", customer.plantilla_txt(),
-                       file_name="Plantilla_TXT_Customer_Services.xlsx",
-                       mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    revision = st.session_state.get("revision")
-    aprobadas = [f for f in st.session_state.get("filas_para_avance", []) if f["Resultado"] in customer.APTOS]
-    if revision and aprobadas:
-        st.caption(f"Facturas aptas de la revisión {revision[0]}")
-        ruta = registro_pagos.CATALOGO
-        st.caption(f"Catálogo de proveedores: _Configuracion/{ruta.name}")
-        catalogo = st.file_uploader("Usar otro catálogo en esta sesión (opcional)", type=["xlsx"])
-        fecha = st.date_input("Fecha de pago (opcional para el avance)", value=None)
-        if catalogo or ruta.is_file():
-            try:
-                proveedores = customer.proveedores(catalogo.getvalue() if catalogo else ruta.read_bytes())
-                sin_id = sorted({f["RFCEmisor"] for f in aprobadas
-                                 if not identificar(proveedores, f["RFCEmisor"])[0]})
-                if sin_id:
-                    st.warning("Estos médicos quedan fuera del avance porque su IDProveedor no se pudo confirmar.")
-                    st.dataframe([{"RFC del médico": rfc, "Aclaración": identificar(proveedores, rfc)[1]}
-                                  for rfc in sin_id], hide_index=True)
-                st.download_button("Descargar avance con folios fiscales",
-                                   customer.avance(aprobadas, proveedores, fecha), "avance-txt.xlsx")
-            except Exception as error:
-                st.error(str(error))
-        else:
-            st.info("Coloca el catálogo en _Configuracion o selecciónalo arriba.")
-    else:
-        st.info("Valida los XML para preparar un avance con las facturas aptas.")
-    st.caption("Completa en Excel la fecha, Tax, Centro de Costo y Cuenta Contable antes de generar el TXT.")
-    completo = st.file_uploader("Excel completado", type=["xlsx"], key="excel-completado")
+    completo = st.file_uploader("Subir Excel completado para generar el TXT", type=["xlsx"], key="excel-completado")
     if completo:
         try:
             txt = customer.txt_final(completo.getvalue())
