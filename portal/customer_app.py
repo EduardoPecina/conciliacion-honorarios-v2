@@ -54,6 +54,7 @@ def validar_xml():
     consultar = st.checkbox("Consultar estado en el SAT", value=True)
     if st.button("Validar facturas", type="primary", disabled=not archivos or not confirmado):
         st.session_state.pop("revision", None)
+        st.session_state.pop("filas_para_avance", None)
         try:
             registro = registro_pagos.registrados()
             with st.spinner("Validando facturas…"):
@@ -97,6 +98,7 @@ def validar_xml():
         catalogo = None
         st.warning(f"No se pudo leer el catálogo de proveedores. Los ID quedarán vacíos. {error}")
     filas, conteo, incidencias = preparar_resumen(filas, catalogo)
+    st.session_state.filas_para_avance = filas
     st.subheader("Resumen de la revisión")
     st.caption(f"Periodo {mes} · Conteo por archivo XML")
     tarjetas = st.columns(5)
@@ -138,7 +140,8 @@ def generar_txt():
                        file_name="Plantilla_TXT_Customer_Services.xlsx",
                        mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     revision = st.session_state.get("revision")
-    if revision and any(f["Resultado"] in customer.APTOS for f in revision[1]):
+    aprobadas = [f for f in st.session_state.get("filas_para_avance", []) if f["Resultado"] in customer.APTOS]
+    if revision and aprobadas:
         st.caption(f"Facturas aptas de la revisión {revision[0]}")
         ruta = registro_pagos.CATALOGO
         st.caption(f"Catálogo de proveedores: _Configuracion/{ruta.name}")
@@ -147,14 +150,14 @@ def generar_txt():
         if catalogo or ruta.is_file():
             try:
                 proveedores = customer.proveedores(catalogo.getvalue() if catalogo else ruta.read_bytes())
-                sin_id = sorted({f["RFCEmisor"] for f in revision[1] if f["Resultado"] in customer.APTOS
-                                 and len(proveedores.get(f["RFCEmisor"], [])) != 1})
+                sin_id = sorted({f["RFCEmisor"] for f in aprobadas
+                                 if not identificar(proveedores, f["RFCEmisor"])[0]})
                 if sin_id:
-                    st.warning("Completa el IDProveedor en Excel para estos médicos.")
+                    st.warning("Estos médicos quedan fuera del avance porque su IDProveedor no se pudo confirmar.")
                     st.dataframe([{"RFC del médico": rfc, "Aclaración": identificar(proveedores, rfc)[1]}
                                   for rfc in sin_id], hide_index=True)
                 st.download_button("Descargar avance con folios fiscales",
-                                   customer.avance(revision[1], proveedores, fecha), "avance-txt.xlsx")
+                                   customer.avance(aprobadas, proveedores, fecha), "avance-txt.xlsx")
             except Exception as error:
                 st.error(str(error))
         else:
