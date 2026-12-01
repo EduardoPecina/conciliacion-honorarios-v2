@@ -61,6 +61,9 @@ def leer_historial(datos):
     return historial
 
 
+APTOS = {"✓ Apto", "Apto (Duplicado)"}
+
+
 def validar(facturas, periodo, historial, consultar, progreso_sat=lambda *_: None,
             progreso_xml=lambda *_: None, resumen_sat=lambda *_: None):
     anio, mes = map(int, periodo.split("-"))
@@ -68,8 +71,9 @@ def validar(facturas, periodo, historial, consultar, progreso_sat=lambda *_: Non
     if consultar:
         estados, resumen = consultar_estados(facturas, progreso=progreso_sat, avisar=lambda *_: None)
         resumen_sat(resumen)
+    repeticiones = Counter(f["UUID"] for f in facturas)
     contexto = dict(periodo=periodo, anio=anio, mes=mes, historial=None, estados_sat=estados,
-                    uuids=Counter(f["UUID"] for f in facturas))
+                    uuids={})
     filas = []
     for factura in facturas:
         uuid = factura["UUID"]
@@ -89,8 +93,9 @@ def validar(facturas, periodo, historial, consultar, progreso_sat=lambda *_: Non
         previos = sorted({f["Periodo"] for f in (historial or {}).get(uuid, [])})
         if previos:
             detenido.append("UUID ya aprobado o pagado en el periodo " + ", ".join(previos))
-        if uuid and contexto["uuids"][uuid] > 1:
-            detenido.append("El mismo UUID aparece más de una vez en el lote.")
+        duplicado = bool(uuid and repeticiones[uuid] > 1)
+        if duplicado:
+            observaciones.append("Eliminar el XML repetido de la carpeta")
         if historial is None:
             observaciones.append("Historial de periodos anteriores sin verificar.")
         estado = (estados.get(uuid) or {}).get("Estado") or ""
@@ -99,6 +104,8 @@ def validar(facturas, periodo, historial, consultar, progreso_sat=lambda *_: Non
         resultado = ("Rechazar" if rechazo else "Detener" if detenido else
                      "Pendiente SAT" if consultar and estado != "Vigente" else
                      "Pendiente historial" if historial is None else "✓ Apto")
+        if duplicado and resultado == "✓ Apto":
+            resultado = "Apto (Duplicado)"
         fila = {k: v for k, v in factura.items() if isinstance(v, (str, Decimal))}
         filas.append(dict(fila, Resultado=resultado, SAT=estado or ("Sin respuesta" if consultar else "Sin consulta"),
                           Motivos=" | ".join(rechazo + detenido), Observaciones=" | ".join(observaciones)))
@@ -141,9 +148,11 @@ def excel(columnas, filas, titulo):
 
 def avance(filas, catalogo, fecha):
     valores = []
+    incluidos = set()
     for f in filas:
-        if f["Resultado"] != "✓ Apto":
+        if f["Resultado"] not in APTOS or f["UUID"] in incluidos:
             continue
+        incluidos.add(f["UUID"])
         coincidencias = catalogo.get(f["RFCEmisor"], [])
         proveedor, nombre = coincidencias[0] if len(coincidencias) == 1 else ("", "")
         valores.append((fecha, proveedor, f["UUID"], f["Total"], "X", "", "001", "", "", "T",
