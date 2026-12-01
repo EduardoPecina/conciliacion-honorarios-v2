@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Cerrar portal
+
+- La barra lateral permite cerrar el servidor local de Customer Services desde cualquier página, con confirmación para proteger el trabajo en curso.
+
 ## 2026-12-01 · Arranque desde el escritorio
 
 - El acceso directo y el BAT esperan a que el servidor local responda, abren el navegador y reutilizan la instancia existente. Los fallos de arranque se muestran en una ventana.
