@@ -5,6 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from PIL import Image, ImageOps
 import pythoncom
 from win32com.shell import shell, shellcon
 
@@ -26,6 +27,16 @@ def crear(escritorio, carpeta):
     enlace.SetPath(str(destino))
     enlace.SetArguments(argumentos)
     enlace.SetWorkingDirectory(str(carpeta))
+    recursos = carpeta / "portal" / "recursos"
+    icono = recursos / "validador-honorarios.ico"
+    with Image.open(recursos / "logo.png") as original:
+        imagen = original.convert("RGBA")
+        imagen = imagen.crop(imagen.getbbox())
+        imagen = ImageOps.contain(imagen, (256, 256))
+        lienzo = Image.new("RGBA", (256, 256))
+        lienzo.alpha_composite(imagen, ((256 - imagen.width) // 2, (256 - imagen.height) // 2))
+        lienzo.save(icono, format="ICO", sizes=[(n, n) for n in (16, 24, 32, 48, 64, 128, 256)])
+    enlace.SetIconLocation(str(icono), 0)
     enlace.SetDescription("Validador de Honorarios de Customer Services")
     enlace.QueryInterface(pythoncom.IID_IPersistFile).Save(str(ruta), 1)
     return ruta
