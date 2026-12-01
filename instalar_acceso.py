@@ -1,5 +1,7 @@
 """Instala el acceso directo del portal de Customer Services en Windows."""
+import os
 import shutil
+import tempfile
 import sqlite3
 import subprocess
 import sys
@@ -69,4 +71,15 @@ def instalar(escritorio, origen):
 
 if __name__ == "__main__":
     escritorio = Path(shell.SHGetFolderPath(0, shellcon.CSIDL_DESKTOPDIRECTORY, 0, 0))
-    print("Acceso directo creado:", instalar(escritorio, Path(__file__).resolve().parent))
+    if len(sys.argv) == 3 and sys.argv[1] == "--guardar-registro":
+        ruta = escritorio / "Validador de Honorarios - Customer Services" / "Instalacion.txt"
+        with tempfile.NamedTemporaryFile(dir=ruta.parent, delete=False) as temporal:
+            copia = Path(temporal.name)
+        try:
+            shutil.copyfile(sys.argv[2], copia)
+            os.replace(copia, ruta)
+        finally:
+            copia.unlink(missing_ok=True)
+        print("Registro en la carpeta del escritorio:", ruta)
+    else:
+        print("Acceso directo creado:", instalar(escritorio, Path(__file__).resolve().parent))
