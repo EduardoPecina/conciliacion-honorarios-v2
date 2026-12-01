@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Instrucciones para llenar la plantilla
+
+- Generar TXT muestra los pasos de captura junto a la descarga de la plantilla y la carga del Excel terminado.
+
 ## 2026-12-01 · Plantilla descargable
 
 - Generar TXT vuelve a ofrecer la plantilla vacía junto a la carga del Excel completado.
