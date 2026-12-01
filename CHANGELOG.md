@@ -1,0 +1,13 @@
+# Cambios · Customer Services
+
+## 2026-12-01 · Instalación en Windows
+
+- Se agregó `INSTALAR.bat` para instalar las dependencias de Python y crear el acceso directo **Honorarios - Customer Services** en el escritorio del usuario.
+- Se agregaron las instrucciones de instalación y de apertura desde el escritorio.
+
+## 2026-12-01 · Primera edición de Customer Services
+
+- Se sustituyó el conciliador por un validador y extractor de CFDI 4.0 a partir de XML o ZIP. La revisión clasifica las facturas, muestra los motivos y permite descargar los resultados en Excel.
+- Se retiraron el cruce contra el TXT y la integración con SAP. Se conservó la configuración de la consulta al SAT. El historial de UUID se carga por CSV para revisar periodos anteriores.
+- Se agregó el avance de TXT en Excel con folio fiscal, monto y proveedor identificado por RFC. El TXT final exporta las diez columnas autorizadas.
+- Se conservó la administración de XML en ZIP. Los archivos de trabajo se procesan en memoria y las salidas se descargan desde el navegador.
