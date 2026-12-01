@@ -7,6 +7,7 @@ from threading import Timer
 from pathlib import Path
 
 import streamlit as st
+from streamlit.components.v1 import html as mostrar_html
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from honorarios import customer, registro_pagos
@@ -122,7 +123,7 @@ if st.session_state.get("confirmar_cierre"):
     st.warning("Se cerrará Customer Services en todas las pestañas de esta PC. Descarga lo que quieras conservar.")
     confirmar, cancelar = st.columns(2)
     if confirmar.button("Sí, cerrar portal", type="primary"):
-        st.success("Puedes cerrar esta pestaña. Para volver, abre Validador de Honorarios desde el escritorio.")
+        mostrar_html((logo.parent / "cierre.html").read_text(encoding="utf-8"), height=320)
         Timer(1.5, os._exit, args=(0,)).start()
     if cancelar.button("Seguir trabajando"):
         st.session_state.pop("confirmar_cierre", None)
