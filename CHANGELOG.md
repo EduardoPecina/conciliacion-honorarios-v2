@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Periodo y avance de la revisión
+
+- Se recuperaron los selectores de año y mes y la confirmación de periodos anteriores. La revisión muestra el avance de la consulta al SAT y el número de facturas validadas.
+
 ## 2026-12-01 · Aviso final de cierre
 
 - Al confirmar el cierre, la pestaña muestra cómo volver a abrir el Validador de Honorarios desde el escritorio. El mensaje permanece visible al detenerse el servidor.
