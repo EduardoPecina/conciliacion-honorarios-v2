@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Periodo de revisión y controles azules
+
+- La validación recuerda comprobar que los XML correspondan al mes seleccionado. El instalador incluye la configuración de Streamlit con el azul del portal y el límite de carga de 500 MB por archivo.
+
 ## 2026-12-01 · Instrucciones para llenar la plantilla
 
 - Generar TXT muestra los pasos de captura junto a la descarga de la plantilla y la carga del Excel terminado.

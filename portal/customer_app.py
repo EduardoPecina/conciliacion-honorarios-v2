@@ -49,6 +49,7 @@ def validar_xml():
     if (anio, mes) != (hoy.year, hoy.month):
         st.warning(f"{nombres[mes - 1]} de {anio} no es el mes vigente.")
         confirmado = st.checkbox(f"Sí, quiero revisar {nombres[mes - 1].lower()} de {anio}", key=f"confirmar-{periodo}")
+    st.info("Recuerda: Los XML y el mes elegido deben coincidir para que el resultado sea correcto")
     archivos = st.file_uploader("Facturas XML o ZIP", type=["xml", "zip"], accept_multiple_files=True)
     st.page_link(pagina_historial, label="Registrar un ZIP de facturas ya aprobadas o pagadas")
     consultar = st.checkbox("Consultar estado en el SAT", value=True)

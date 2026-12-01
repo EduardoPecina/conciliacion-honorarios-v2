@@ -43,6 +43,8 @@ def instalar(escritorio, origen):
     destino = escritorio / "Validador de Honorarios - Customer Services"
     if origen.resolve() != destino.resolve():
         destino.mkdir(exist_ok=True)
+        (destino / ".streamlit").mkdir(exist_ok=True)
+        shutil.copy2(origen / ".streamlit" / "config.toml", destino / ".streamlit" / "config.toml")
         for nombre in ("portal", "honorarios"):
             shutil.copytree(origen / nombre, destino / nombre, dirs_exist_ok=True,
                             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
