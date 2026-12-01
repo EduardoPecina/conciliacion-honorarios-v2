@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 1.0.1 · 2026-12-01
+
+- El instalador reemplaza Instalacion.txt en cada intento y muestra dónde encontrar el diagnóstico si falla.
+
 ## 1.0.0 · 2026-12-01
 
 - Primera versión numerada de Customer Services. El menú lateral muestra la versión instalada para identificarla en los reportes de errores.
