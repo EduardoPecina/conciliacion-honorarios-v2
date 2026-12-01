@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Plantilla de Generar TXT
+
+- Se recuperaron las instrucciones de captura y el Excel vacío descargable con las diez columnas autorizadas. La exportación conserva los ceros iniciales en los códigos capturados como texto.
+
 ## 2026-12-01 · Resumen y aclaraciones del catálogo
 
 - La revisión presenta totales por estatus antes de la descarga. Los RFC con varios ID muestran los números en conflicto en el portal y en las observaciones del Excel.
