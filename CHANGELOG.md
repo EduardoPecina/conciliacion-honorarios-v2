@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Arranque desde el escritorio
+
+- El acceso directo y el BAT esperan a que el servidor local responda, abren el navegador y reutilizan la instancia existente. Los fallos de arranque se muestran en una ventana.
+
 ## 2026-12-01 · Identidad visual
 
 - El acceso directo usa un icono de Windows generado a partir del logo de la empresa. Las cuatro páginas comparten el logo en la cabecera, el menú y la pestaña.
