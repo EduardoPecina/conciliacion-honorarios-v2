@@ -160,11 +160,11 @@ logo = Path(__file__).resolve().parent / "recursos" / "logo.png"
 st.set_page_config(page_title="Validador de Honorarios", page_icon=str(logo), layout="wide")
 st.logo(str(logo), icon_image=str(logo))
 
-pagina_historial = st.Page(historial_pagos, title="Historial de pagos")
+pagina_historial = st.Page(historial_pagos, title="🧾 Historial de pagos")
 pagina = st.navigation([
-    st.Page(validar_xml, title="Validar y extraer XML", default=True),
-    st.Page(generar_txt, title="Generar TXT"),
-    st.Page("paginas/administrar_xml.py", title="Administrar carpeta de XML"),
+    st.Page(validar_xml, title="✅ Validar y extraer XML", default=True),
+    st.Page(generar_txt, title="📄 Generar TXT"),
+    st.Page("paginas/administrar_xml.py", title="📁 Administrar carpeta de XML"),
     pagina_historial,
 ])
 if st.sidebar.button("Cerrar portal"):
