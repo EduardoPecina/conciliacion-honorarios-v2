@@ -103,6 +103,14 @@ def generar_txt():
 
 
 st.set_page_config(page_title="Honorarios · Customer Services", page_icon="🩺", layout="wide")
+recursos = Path(__file__).resolve().parent / "recursos"
+for extension in ("png", "jpg", "jpeg", "svg"):
+    logo = recursos / f"logo.{extension}"
+    if logo.is_file():
+        st.logo(str(logo))
+        st.image(str(logo), width=180)
+        break
+
 pagina_historial = st.Page(historial_pagos, title="Historial de pagos", icon="📂")
 st.navigation([
     st.Page(validar_xml, title="Validar y extraer XML", icon="✅", default=True),
