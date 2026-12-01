@@ -10,7 +10,7 @@ Consulta el [changelog](CHANGELOG.md) para ver los cambios de esta edición.
 
 ## Uso del portal
 
-1. En **Validar y extraer XML**, carga XML o ZIP y elige el mes. El portal consulta el historial local de UUID. Para incorporar pagos, abre **Registrar ZIP de XML ya aprobados o pagados**, elige el periodo y pulsa **Registrar estos UUID en el historial**. El CSV adicional es opcional.
+1. En **Validar y extraer XML**, carga XML o ZIP y elige el mes. El portal consulta el historial local de UUID. Para incorporar pagos, entra a **Historial de pagos** desde el menú lateral, selecciona el ZIP y el mes, y pulsa **Confirmar y registrar pagos**. El CSV adicional es opcional.
 2. En **Generar TXT**, carga el catálogo de proveedores con la misma tabla de la versión de Finanzas. Descarga el avance en Excel, completa los datos administrativos y vuelve a subirlo para descargar el TXT. El folio es el UUID. La referencia de quincena es auxiliar y se calcula con la fecha que indiques antes de descargar el avance.
 3. En **Administrar carpeta de XML**, carga un ZIP, indica los archivos que quieres quitar y descarga un ZIP nuevo.
 
