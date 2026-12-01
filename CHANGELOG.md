@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 2026-12-01 · Actualización desde el ZIP
+
+- La instalación actualiza el portal del escritorio sin copiar ni sobrescribir los archivos de lotes en esa carpeta. El acceso directo abre el programa mediante Python.
+
 ## 2026-12-01 · Cerrar portal
 
 - La barra lateral permite cerrar el servidor local de Customer Services desde cualquier página, con confirmación para proteger el trabajo en curso.
