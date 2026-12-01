@@ -1,5 +1,9 @@
 # Cambios · Customer Services
 
+## 1.0.2 · 2026-12-01
+
+- Instalacion.txt queda en la carpeta del programa del escritorio después de instalar o actualizar. Se conserva el diagnóstico de respaldo si el escritorio no está disponible.
+
 ## 1.0.1 · 2026-12-01
 
 - El instalador reemplaza Instalacion.txt en cada intento y muestra dónde encontrar el diagnóstico si falla.
